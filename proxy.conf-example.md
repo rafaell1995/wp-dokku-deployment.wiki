@@ -1,6 +1,6 @@
 ## Instructs for create `proxy.conf` in Dokku Application
 
-Create `proxy.conf` in path `/home/dokku/<APP_NAME>/nginx.conf.d/proxy.conf`:
+Create `proxy.conf` in path `/home/dokku/<APP_NAME>/nginx.conf.d/proxy.conf` and replace the value of <APP_DOMAIN> with the application domain without https:
 ```nginx
 # Path usado para buscar todas as requisições do site https://<APP_DOMAIN>/
 location ~ ^/proxy-posts/(.*)$ {
@@ -8,8 +8,8 @@ location ~ ^/proxy-posts/(.*)$ {
     resolver 8.8.8.8 8.8.4.4;
 
     # Diretivas do Proxy
-    proxy_pass https://odontounica.com.br/$1;
-    proxy_set_header Host odontounica.com.br;
+    proxy_pass https://<APP_DOMAIN>/$1;
+    proxy_set_header Host <APP_DOMAIN>;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
@@ -42,10 +42,10 @@ location ~ ^/proxy-posts/(.*)$ {
     sub_filter 'url("/wp-content/' 'url("/proxy-posts/wp-content/';
 
     # Substituir URLs completas nos atributos href e src
-    sub_filter "https://odontounica.com.br/" "https://$host/proxy-posts/";
+    sub_filter "https://<APP_DOMAIN>/" "https://$host/proxy-posts/";
     sub_filter 'src="/' 'src="/proxy-posts/';
     sub_filter 'href="/' 'href="/proxy-posts/';
-    sub_filter "odontounica.com.br" "$host/proxy-posts";
+    sub_filter "<APP_DOMAIN>" "$host/proxy-posts";
 
     sub_filter_once off; # Usa os filtros em todas as ocorrencias do corpo da requisição
     sub_filter_types *; # Aplica sub_filter a todos os tipos de conteúdo
